@@ -1,4 +1,4 @@
-package com.john_robert.payment_service.entities;
+package com.john_robert.payment_service.payments.entities;
 
 import jakarta.persistence.*;
 import lombok.Getter;

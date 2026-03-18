@@ -1,4 +1,4 @@
-package com.john_robert.payment_service.dtos;
+package com.john_robert.payment_service.events.dtos;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.common.serialization.Deserializer;

@@ -4,6 +4,7 @@ import com.john_robert.payment_app.events.CreateOrderEvent;
 import com.john_robert.payment_app.orders.domain.Order;
 import com.john_robert.payment_app.orders.dto.CreateOrderRequest;
 import com.john_robert.payment_app.orders.dto.OrderDTO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
@@ -39,8 +41,9 @@ public class OrderController {
 
         Order savedOrder = orderRepository.save(orderEntity);
         OrderDTO order = new OrderDTO(savedOrder.getCustomerId(), savedOrder.getOrderId(), savedOrder.getStatus());
-
-        kafkaTemplate.send("order-created",new CreateOrderEvent("123","234","PENDING"));
+        CreateOrderEvent orderCreated = new CreateOrderEvent(orderEntity.getOrderId().toString(),orderEntity.getCustomerId(),"PENDING");
+        kafkaTemplate.send("order-created",orderCreated);
+        log.info("Order created event published: {}", orderCreated);
         return ResponseEntity.ok(order);
     }
 }

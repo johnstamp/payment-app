@@ -1,7 +1,7 @@
 package com.john_robert.payment_service.events;
 
-import com.john_robert.payment_service.dtos.OrderCreatedEvent;
-import com.john_robert.payment_service.dtos.OrderCreatedEventDeserializer;
+import com.john_robert.payment_service.events.dtos.OrderCreatedEvent;
+import com.john_robert.payment_service.events.dtos.OrderCreatedEventDeserializer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
