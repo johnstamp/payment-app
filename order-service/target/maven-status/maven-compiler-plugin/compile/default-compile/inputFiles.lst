@@ -3,6 +3,7 @@
 /Users/johnstamp/code/personal/payment-app/order-service/src/main/java/com/john_robert/payment_app/controller/dto/CreateOrderRequest.java
 /Users/johnstamp/code/personal/payment-app/order-service/src/main/java/com/john_robert/payment_app/controller/dto/OrderDTO.java
 /Users/johnstamp/code/personal/payment-app/order-service/src/main/java/com/john_robert/payment_app/domain/Order.java
+/Users/johnstamp/code/personal/payment-app/order-service/src/main/java/com/john_robert/payment_app/domain/OrderStatus.java
 /Users/johnstamp/code/personal/payment-app/order-service/src/main/java/com/john_robert/payment_app/kafka/consumer/FulfillmentCompletedEventDeserializer.java
 /Users/johnstamp/code/personal/payment-app/order-service/src/main/java/com/john_robert/payment_app/kafka/consumer/KafkaConsumerConfig.java
 /Users/johnstamp/code/personal/payment-app/order-service/src/main/java/com/john_robert/payment_app/kafka/consumer/OrderEventListener.java

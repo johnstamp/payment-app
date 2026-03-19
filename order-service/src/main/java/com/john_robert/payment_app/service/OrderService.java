@@ -1,11 +1,13 @@
 package com.john_robert.payment_app.service;
 
 import com.john_robert.payment_app.domain.Order;
+import com.john_robert.payment_app.domain.OrderStatus;
 import com.john_robert.payment_app.repository.OrderRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -19,7 +21,12 @@ public class OrderService {
         Order order = orderRepository.findById(UUID.fromString(orderId))
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
-        order.setStatus("PAYMENT_COMPLETED");
+        if (order.getStatus() != OrderStatus.PENDING) {
+            log.warn("Invalid state transition - expected PENDING, got {}", order.getStatus());
+            throw new IllegalStateException("Cannot process payment completion from state: " + order.getStatus());
+        }
+
+        order.setStatus(OrderStatus.PAYMENT_COMPLETED);
         orderRepository.save(order);
 
         log.info("Order {} payment completed {}", orderId, paymentId);
@@ -30,10 +37,29 @@ public class OrderService {
         Order order = orderRepository.findById(UUID.fromString(orderId))
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
-        order.setStatus("FULFILLMENT_COMPLETED");
+        if (order.getStatus() != OrderStatus.PAYMENT_COMPLETED) {
+            log.warn("Invalid state transition - expected PAYMENT_COMPLETED, got {}", order.getStatus());
+            throw new IllegalStateException("Cannot complete fulfillment from state: " + order.getStatus());
+        }
+
+        order.setStatus(OrderStatus.COMPLETED);
         orderRepository.save(order);
 
         log.info("Order {} Fulfillment completed {}", orderId, fulfillmentId);
 
+    }
+
+    public void createOder(Order order) {
+        orderRepository.save(order);
+    }
+    public Optional<OrderStatus> getOrderStatus(String orderId) {
+        Optional<Order> order = orderRepository.findById(UUID.fromString(orderId));
+
+        if (order.isEmpty()) {
+            log.warn("Order not found for orderId: {}", orderId);
+            return Optional.empty();
+        }
+
+        return Optional.of(order.get().getStatus());
     }
 }
