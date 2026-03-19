@@ -4,6 +4,7 @@
 /Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/consumer/KafkaConsumerConfig.java
 /Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/events/OrderCreatedEvent.java
 /Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/events/OrderCreatedEventDeserializer.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/events/PaymentFailedEvent.java
 /Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/events/PaymentSuccessfulEvent.java
 /Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/producer/KafkaProducerConfig.java
 /Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/repository/PaymentRepository.java

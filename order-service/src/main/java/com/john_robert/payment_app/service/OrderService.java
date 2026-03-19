@@ -53,6 +53,15 @@ public class OrderService {
         log.info("Order {} Fulfillment completed {}", orderId, fulfillmentId);
 
     }
+    public void handlePaymentFailure(String orderId, String reason) {
+        Order order = orderRepository.findById(UUID.fromString(orderId))
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        order.setStatus(OrderStatus.PAYMENT_FAILED);
+        orderRepository.save(order);
+
+        log.info("Order {} payment failed for reason  {}", orderId, reason);
+    }
 
     public Order createOder(String customerId) {
 

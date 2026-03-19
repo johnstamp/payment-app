@@ -5,6 +5,7 @@ com/john_robert/payment_app/domain/Order.class
 com/john_robert/payment_app/controller/dto/OrderDTO.class
 com/john_robert/payment_app/kafka/consumer/OrderEventListener.class
 com/john_robert/payment_app/kafka/consumer/KafkaConsumerConfig.class
+com/john_robert/payment_app/kafka/events/PaymentFailedEvent.class
 com/john_robert/payment_app/controller/OrderController.class
 com/john_robert/payment_app/domain/OrderStatus.class
 com/john_robert/payment_app/PaymentAppApplication.class

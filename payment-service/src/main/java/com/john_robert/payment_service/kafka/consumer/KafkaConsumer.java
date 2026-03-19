@@ -1,6 +1,7 @@
 package com.john_robert.payment_service.kafka.consumer;
 
 import com.john_robert.payment_service.kafka.events.OrderCreatedEvent;
+import com.john_robert.payment_service.kafka.events.PaymentFailedEvent;
 import com.john_robert.payment_service.kafka.events.PaymentSuccessfulEvent;
 import com.john_robert.payment_service.repository.PaymentRepository;
 import com.john_robert.payment_service.domain.Payment;
@@ -21,7 +22,7 @@ public class KafkaConsumer {
     private PaymentRepository paymentRepository;
 
     @Autowired
-    private KafkaTemplate<String, PaymentSuccessfulEvent> kafkaTemplate;
+    private KafkaTemplate<String, Object> kafkaTemplate;
 
     @KafkaListener(topics = "order-created", groupId = "${spring.kafka.consumer.group-id}")
     public void listenGroupFoo(OrderCreatedEvent message) {
@@ -29,6 +30,14 @@ public class KafkaConsumer {
         // Check if payment already exists (idempotency)
         if (paymentRepository.existsByOrderId(message.orderId())) {
             log.info("Payment already processed for order: {}", message.orderId());
+            return;
+        }
+
+        // Simulate failure - if customerId starts with "fail", reject payment
+        if (message.customerId().startsWith("fail")) {
+            kafkaTemplate.send("payment-failed", message.orderId(),
+                    new PaymentFailedEvent(message.orderId(), "Payment rejected - insufficient funds"));
+            log.info("Payment failed for order: {}", message.orderId());
             return;
         }
 
