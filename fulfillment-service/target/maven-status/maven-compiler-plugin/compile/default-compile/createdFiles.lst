@@ -1,1 +1,9 @@
+com/john_robert/fulfillment_service/kafka/events/PaymentCompletedEventDeserializer.class
+com/john_robert/fulfillment_service/kafka/consumer/KafkaConsumerConfig.class
+com/john_robert/fulfillment_service/domain/Fulfillment.class
+com/john_robert/fulfillment_service/kafka/consumer/KafkaConsumer.class
 com/john_robert/fulfillment_service/FulfillmentServiceApplication.class
+com/john_robert/fulfillment_service/kafka/events/FulfillmentCompletedEvent.class
+com/john_robert/fulfillment_service/kafka/events/PaymentCompletedEvent.class
+com/john_robert/fulfillment_service/kafka/producer/KafkaProducerConfig.class
+com/john_robert/fulfillment_service/repository/FulfillmentRepository.class

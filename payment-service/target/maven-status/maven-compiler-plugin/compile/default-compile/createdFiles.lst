@@ -1,9 +1,9 @@
-com/john_robert/payment_service/events/dtos/PaymentSuccessfulEvent.class
-com/john_robert/payment_service/payments/entities/Payment.class
-com/john_robert/payment_service/events/KafkaProducerConfig.class
-com/john_robert/payment_service/events/KafkaConsumerConfig.class
-com/john_robert/payment_service/payments/PaymentRepository.class
+com/john_robert/payment_service/kafka/consumer/KafkaConsumerConfig.class
+com/john_robert/payment_service/repository/PaymentRepository.class
 com/john_robert/payment_service/PaymentServiceApplication.class
-com/john_robert/payment_service/events/dtos/OrderCreatedEvent.class
-com/john_robert/payment_service/events/dtos/OrderCreatedEventDeserializer.class
-com/john_robert/payment_service/events/KafkaConsumer.class
+com/john_robert/payment_service/kafka/consumer/KafkaConsumer.class
+com/john_robert/payment_service/kafka/events/OrderCreatedEventDeserializer.class
+com/john_robert/payment_service/domain/Payment.class
+com/john_robert/payment_service/kafka/events/PaymentSuccessfulEvent.class
+com/john_robert/payment_service/kafka/producer/KafkaProducerConfig.class
+com/john_robert/payment_service/kafka/events/OrderCreatedEvent.class

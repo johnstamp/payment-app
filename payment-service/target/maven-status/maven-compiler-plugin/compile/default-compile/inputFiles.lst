@@ -1,9 +1,9 @@
 /Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/PaymentServiceApplication.java
-/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/events/KafkaConsumer.java
-/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/events/KafkaConsumerConfig.java
-/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/events/KafkaProducerConfig.java
-/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/events/dtos/OrderCreatedEvent.java
-/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/events/dtos/OrderCreatedEventDeserializer.java
-/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/events/dtos/PaymentSuccessfulEvent.java
-/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/payments/PaymentRepository.java
-/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/payments/entities/Payment.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/domain/Payment.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/consumer/KafkaConsumer.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/consumer/KafkaConsumerConfig.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/events/OrderCreatedEvent.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/events/OrderCreatedEventDeserializer.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/events/PaymentSuccessfulEvent.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/kafka/producer/KafkaProducerConfig.java
+/Users/johnstamp/code/personal/payment-app/payment-service/src/main/java/com/john_robert/payment_service/repository/PaymentRepository.java

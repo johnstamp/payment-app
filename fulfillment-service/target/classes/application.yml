@@ -1,0 +1,6 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: payment-completed
+      value-deserializer: com.john_robert.fulfillment_service.event.PaymentCompletedEventDeserializer
