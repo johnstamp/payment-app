@@ -2,9 +2,11 @@ package com.john_robert.payment_app.service;
 
 import com.john_robert.payment_app.domain.Order;
 import com.john_robert.payment_app.domain.OrderStatus;
+import com.john_robert.payment_app.kafka.events.CreateOrderEvent;
 import com.john_robert.payment_app.repository.OrderRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -16,6 +18,9 @@ import java.util.UUID;
 public class OrderService {
     @Autowired
     private OrderRepository orderRepository;
+
+    @Autowired
+    private KafkaTemplate<String, CreateOrderEvent> kafkaTemplate;
 
     public void handlePaymentCompleted(String orderId, String paymentId) {
         Order order = orderRepository.findById(UUID.fromString(orderId))
@@ -49,9 +54,21 @@ public class OrderService {
 
     }
 
-    public void createOder(Order order) {
-        orderRepository.save(order);
+    public Order createOder(String customerId) {
+
+        Order orderEntity = new Order();
+        orderEntity.setCustomerId(customerId);
+        orderEntity.setOrderId(UUID.randomUUID());
+        orderEntity.setStatus(OrderStatus.PENDING);
+
+        Order savedOrder = orderRepository.save(orderEntity);
+        CreateOrderEvent orderCreated = new CreateOrderEvent(savedOrder.getOrderId().toString(), savedOrder.getCustomerId(), "PENDING");
+        kafkaTemplate.send("order-created", orderCreated.orderId(), orderCreated);
+        log.info("Order created event published: {}", savedOrder);
+
+        return savedOrder;
     }
+
     public Optional<OrderStatus> getOrderStatus(String orderId) {
         Optional<Order> order = orderRepository.findById(UUID.fromString(orderId));
 
