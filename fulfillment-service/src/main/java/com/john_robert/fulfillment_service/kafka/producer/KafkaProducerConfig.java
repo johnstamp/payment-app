@@ -1,6 +1,5 @@
 package com.john_robert.fulfillment_service.kafka.producer;
 
-import com.john_robert.fulfillment_service.kafka.events.FulfillmentCompletedEvent;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.context.annotation.Bean;
@@ -16,7 +15,7 @@ import java.util.Map;
 @Configuration
 public class KafkaProducerConfig {
     @Bean
-    public ProducerFactory<String, FulfillmentCompletedEvent> producerFactory() {
+    public ProducerFactory<String, Object> producerFactory() {
         Map<String, Object> config = new HashMap<>();
         config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
         config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
@@ -26,7 +25,7 @@ public class KafkaProducerConfig {
     }
 
     @Bean
-    public KafkaTemplate<String, FulfillmentCompletedEvent> kafkaFulfillmentCompletedTemplate() {
+    public KafkaTemplate<String, Object> kafkaFulfillmentCompletedTemplate() {
         return new KafkaTemplate<>(producerFactory());
     }
 }

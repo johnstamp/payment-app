@@ -1,6 +1,7 @@
 package com.john_robert.payment_app.kafka.consumer;
 
 import com.john_robert.payment_app.kafka.events.FulfillmentCompletedEvent;
+import com.john_robert.payment_app.kafka.events.FulfillmentFailedEvent;
 import com.john_robert.payment_app.kafka.events.PaymentCompletedEvent;
 import com.john_robert.payment_app.kafka.events.PaymentFailedEvent;
 import com.john_robert.payment_app.repository.OrderRepository;
@@ -42,4 +43,15 @@ public class OrderEventListener {
         log.info("Order Service received Message in group fulfillment deserialized: {}", fulfillmentCompletedEvent);
         orderService.handleFulfillmentCompleted(fulfillmentCompletedEvent.orderId(), fulfillmentCompletedEvent.fulfillmentId());
     }
+    @KafkaListener(topics = "fulfillment-failed",
+            groupId = "${spring.kafka.consumer.group-id}",
+            containerFactory = "fulfillmentFailedListenerContainerFactory")
+    public void listenFulfillmentFailed(FulfillmentFailedEvent fulfillmentfailedEvent) {
+
+        log.info("Order Service received Message in group fulfillment deserialized: {}", fulfillmentfailedEvent);
+        orderService.handleFulfillmentFailed(fulfillmentfailedEvent.orderId(), fulfillmentfailedEvent.paymentId(), fulfillmentfailedEvent.reason());
+    }
+
+
+
 }

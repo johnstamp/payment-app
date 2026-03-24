@@ -3,6 +3,7 @@ package com.john_robert.payment_service.kafka.consumer;
 import com.john_robert.payment_service.kafka.events.OrderCreatedEvent;
 import com.john_robert.payment_service.kafka.events.PaymentFailedEvent;
 import com.john_robert.payment_service.kafka.events.PaymentSuccessfulEvent;
+import com.john_robert.payment_service.kafka.events.RefundPaymentEvent;
 import com.john_robert.payment_service.repository.PaymentRepository;
 import com.john_robert.payment_service.domain.Payment;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,8 @@ public class KafkaConsumer {
     @Autowired
     private KafkaTemplate<String, Object> kafkaTemplate;
 
-    @KafkaListener(topics = "order-created", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(topics = "order-created", groupId = "payment-service",
+            containerFactory = "orderCreatedKafkaListenerContainerFactory")
     public void listenGroupFoo(OrderCreatedEvent message) {
         System.out.println("Received Message in group payment deserialized: " + message);
         // Check if payment already exists (idempotency)
@@ -51,7 +53,21 @@ public class KafkaConsumer {
 
         paymentRepository.save(payment);
         // TODO: publish payment-completed event
-        kafkaTemplate.send("payment-completed", payment.getOrderId(), new PaymentSuccessfulEvent(message.orderId(), payment.getId()));
+        kafkaTemplate.send("payment-completed", payment.getOrderId(), new PaymentSuccessfulEvent(payment.getCustomerId(),message.orderId(), payment.getId()));
         log.info("Payment processed for order: {}", message.orderId());
     }
+
+    @KafkaListener(topics = "refund-payment", groupId = "payment-service",
+            containerFactory = "refundPaymentKafkaListenerContainerFactory")
+    public void handleRefundPayment(RefundPaymentEvent event) {
+
+        Payment payment = paymentRepository.findByOrderId(event.orderId())
+                .orElseThrow(() -> new RuntimeException("Payment not found for refund"));
+
+        payment.setStatus("REFUNDED");
+        paymentRepository.save(payment);
+
+        log.info("Payment refunded for order: {}", event.orderId());
+    }
+
 }

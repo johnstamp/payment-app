@@ -3,6 +3,7 @@
 /Users/johnstamp/code/personal/payment-app/fulfillment-service/src/main/java/com/john_robert/fulfillment_service/kafka/consumer/KafkaConsumer.java
 /Users/johnstamp/code/personal/payment-app/fulfillment-service/src/main/java/com/john_robert/fulfillment_service/kafka/consumer/KafkaConsumerConfig.java
 /Users/johnstamp/code/personal/payment-app/fulfillment-service/src/main/java/com/john_robert/fulfillment_service/kafka/events/FulfillmentCompletedEvent.java
+/Users/johnstamp/code/personal/payment-app/fulfillment-service/src/main/java/com/john_robert/fulfillment_service/kafka/events/FulfillmentFailedEvent.java
 /Users/johnstamp/code/personal/payment-app/fulfillment-service/src/main/java/com/john_robert/fulfillment_service/kafka/events/PaymentCompletedEvent.java
 /Users/johnstamp/code/personal/payment-app/fulfillment-service/src/main/java/com/john_robert/fulfillment_service/kafka/events/PaymentCompletedEventDeserializer.java
 /Users/johnstamp/code/personal/payment-app/fulfillment-service/src/main/java/com/john_robert/fulfillment_service/kafka/producer/KafkaProducerConfig.java

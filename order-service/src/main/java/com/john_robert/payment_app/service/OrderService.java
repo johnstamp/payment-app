@@ -2,11 +2,10 @@ package com.john_robert.payment_app.service;
 
 import com.john_robert.payment_app.domain.Order;
 import com.john_robert.payment_app.domain.OrderStatus;
-import com.john_robert.payment_app.kafka.events.CreateOrderEvent;
+import com.john_robert.payment_app.kafka.producer.KafkaProducerAdapter;
 import com.john_robert.payment_app.repository.OrderRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -19,8 +18,9 @@ public class OrderService {
     @Autowired
     private OrderRepository orderRepository;
 
+
     @Autowired
-    private KafkaTemplate<String, CreateOrderEvent> kafkaTemplate;
+    private KafkaProducerAdapter kafkaProducerAdapter;
 
     public void handlePaymentCompleted(String orderId, String paymentId) {
         Order order = orderRepository.findById(UUID.fromString(orderId))
@@ -53,6 +53,7 @@ public class OrderService {
         log.info("Order {} Fulfillment completed {}", orderId, fulfillmentId);
 
     }
+
     public void handlePaymentFailure(String orderId, String reason) {
         Order order = orderRepository.findById(UUID.fromString(orderId))
                 .orElseThrow(() -> new RuntimeException("Order not found"));
@@ -63,6 +64,25 @@ public class OrderService {
         log.info("Order {} payment failed for reason  {}", orderId, reason);
     }
 
+    public void handleFulfillmentFailed(String orderId, String paymentid, String reason) {
+        log.info("Order {} Fulfillment failed for payment:{} for reason  {}", orderId, paymentid, reason);
+        Order order = orderRepository.findById(UUID.fromString(orderId))
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        // Validate state
+
+        if (order.getStatus() != OrderStatus.PAYMENT_COMPLETED) {
+            log.warn("Order not ready for fulfillment failure - status: {}. Will retry.", order.getStatus());
+            throw new IllegalStateException("Order must be in PAYMENT_COMPLETED state to handle fulfillment failure. Current state: " + order.getStatus());
+        }
+
+        // Trigger compensation - publish refund event
+        kafkaProducerAdapter.sendFulfillmentFailedEvent(orderId, paymentid, reason);
+
+        // Update order status
+        order.setStatus(OrderStatus.FULFILLMENT_FAILED);
+        orderRepository.save(order);
+    }
+
     public Order createOder(String customerId) {
 
         Order orderEntity = new Order();
@@ -71,12 +91,12 @@ public class OrderService {
         orderEntity.setStatus(OrderStatus.PENDING);
 
         Order savedOrder = orderRepository.save(orderEntity);
-        CreateOrderEvent orderCreated = new CreateOrderEvent(savedOrder.getOrderId().toString(), savedOrder.getCustomerId(), "PENDING");
-        kafkaTemplate.send("order-created", orderCreated.orderId(), orderCreated);
-        log.info("Order created event published: {}", savedOrder);
+
+        kafkaProducerAdapter.sendOrderCreatedEvent(savedOrder.getOrderId().toString(), savedOrder.getCustomerId());
 
         return savedOrder;
     }
+
 
     public Optional<OrderStatus> getOrderStatus(String orderId) {
         Optional<Order> order = orderRepository.findById(UUID.fromString(orderId));

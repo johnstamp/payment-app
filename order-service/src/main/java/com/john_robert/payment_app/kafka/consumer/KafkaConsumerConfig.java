@@ -1,6 +1,7 @@
 package com.john_robert.payment_app.kafka.consumer;
 
 import com.john_robert.payment_app.kafka.events.FulfillmentCompletedEvent;
+import com.john_robert.payment_app.kafka.events.FulfillmentFailedEvent;
 import com.john_robert.payment_app.kafka.events.PaymentCompletedEvent;
 import com.john_robert.payment_app.kafka.events.PaymentFailedEvent;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -85,6 +86,22 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, FulfillmentCompletedEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(fulfillmentConsumerFactory());
+        factory.setConcurrency(3);
+        return factory;
+    }
+
+    @Bean
+    public ConsumerFactory<String, FulfillmentFailedEvent> fulfillmentFailedConsumerFactory() {
+        Map<String, Object> props = commonConsumerConfig();
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, FulfillmentFailedEvent.class);
+        return new DefaultKafkaConsumerFactory<>(props);
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, FulfillmentFailedEvent> fulfillmentFailedListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, FulfillmentFailedEvent> factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(fulfillmentFailedConsumerFactory());
         factory.setConcurrency(3);
         return factory;
     }

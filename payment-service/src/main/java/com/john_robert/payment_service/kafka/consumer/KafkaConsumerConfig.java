@@ -1,7 +1,9 @@
 package com.john_robert.payment_service.kafka.consumer;
 
+import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.john_robert.payment_service.kafka.events.OrderCreatedEvent;
 import com.john_robert.payment_service.kafka.events.OrderCreatedEventDeserializer;
+import com.john_robert.payment_service.kafka.events.RefundPaymentEvent;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,33 +26,47 @@ public class KafkaConsumerConfig {
     @Value(value = "${spring.kafka.consumer.group-id}")
     private String groupId;
 
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, OrderCreatedEvent> kafkaListenerContainerFactory(
-            ConsumerFactory<String, OrderCreatedEvent> consumerFactory) {
 
+    private Map<String, Object> commonConsumerConfig() {
+        Map<String, Object> props = new HashMap<>();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapAddress);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
+        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, org.springframework.kafka.support.serializer.JsonDeserializer.class);
+        props.put(org.springframework.kafka.support.serializer.JsonDeserializer.TRUSTED_PACKAGES, "*");
+        return props;
+    }
+
+
+    @Bean
+    public ConsumerFactory<String, RefundPaymentEvent> refundPaymentConsumerFactory() {
+        Map<String, Object> props = commonConsumerConfig();
+        props.put(org.springframework.kafka.support.serializer.JsonDeserializer.VALUE_DEFAULT_TYPE, RefundPaymentEvent.class);
+        return new DefaultKafkaConsumerFactory<>(props);
+    }
+    @Bean
+    public ConsumerFactory<String, OrderCreatedEvent> createOrderConsumerFactory() {
+        Map<String, Object> props = commonConsumerConfig();
+        props.put(org.springframework.kafka.support.serializer.JsonDeserializer.VALUE_DEFAULT_TYPE, OrderCreatedEvent.class);
+        return new DefaultKafkaConsumerFactory<>(props);
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, OrderCreatedEvent> orderCreatedKafkaListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, OrderCreatedEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
-
-        factory.setConsumerFactory(consumerFactory);
-
-        // Add behavior here (not in YAML)
+        factory.setConsumerFactory(createOrderConsumerFactory());
         factory.setConcurrency(3);
-
+        return factory;
+    }
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, RefundPaymentEvent> refundPaymentKafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, RefundPaymentEvent> factory =
+                new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(refundPaymentConsumerFactory());
+        factory.setConcurrency(3);
         return factory;
     }
 
-    @Bean
-    public ConsumerFactory<String, OrderCreatedEvent> consumerFactory() {
-        Map<String, Object> props = new HashMap<>();
-
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapAddress);
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
-
-        return new DefaultKafkaConsumerFactory<>(
-                props,
-                new StringDeserializer(),
-                new OrderCreatedEventDeserializer() // your custom one
-        );
-    }
 }
 
